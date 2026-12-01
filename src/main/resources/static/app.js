@@ -379,8 +379,9 @@
       state.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       if (els.themeToggle) {
+        // The label names the theme you get next (AC-1). No aria-pressed: with a
+        // changing label it would read "Light theme, pressed" while dark is on.
         els.themeToggle.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
-        els.themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
       }
     }
 

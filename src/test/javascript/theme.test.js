@@ -98,14 +98,22 @@ describe('AC-1: the toggle', () => {
     expect(theme(document)).toBe('dark');
   });
 
-  test('the label names the theme you get next, and aria-pressed tracks dark', async () => {
+  test('the label names the theme you get next', async () => {
     const { document } = await loadApp();
     const button = toggle(document);
     expect(button.textContent).toBe('Light theme');
-    expect(button.getAttribute('aria-pressed')).toBe('true');
     button.click();
     expect(button.textContent).toBe('Dark theme');
-    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  test('is a plain button, not a pressed/unpressed toggle (the label already says what it does)', async () => {
+    // A changing label plus aria-pressed reads as "Light theme, pressed" while dark is on.
+    const { document } = await loadApp();
+    const button = toggle(document);
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
+    button.click();
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
+    expect(readIndexHtml()).not.toMatch(/id="theme-toggle"[^>]*aria-pressed/);
   });
 
   test('the toggle is a plain button in the header, not a form submit', async () => {
