@@ -26,6 +26,7 @@ const REGISTERED_IDS = [
   'preset-7',
   'preset-30',
   'preset-90',
+  'theme-toggle',
   'status-line',
   'kpis',
   'kpi-on-time',
@@ -163,6 +164,9 @@ async function loadApp(overrides) {
   const html = readIndexHtml();
   const bodyMatch = html.match(/<body>([\s\S]*)<\/body>/);
   document.body.innerHTML = bodyMatch[1].replace(/<script[^>]*><\/script>/g, '');
+  // The theme lives on <html>, outside the body replaced above, so clear it between
+  // loads. localStorage is left alone so a test can store a theme before loading.
+  document.documentElement.removeAttribute('data-theme');
 
   const api = createFakeApi(overrides);
   global.fetch = api.fetchImpl;

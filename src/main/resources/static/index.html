@@ -1,9 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Marlowe &amp; Finch Operations</title>
+  <script>
+    // Apply the saved theme before first paint (TODO-231). Dark unless 'light' is
+    // saved (AC-4). app.js owns the toggle and uses the same key and rule.
+    (function () {
+      var theme = 'dark';
+      try {
+        if (localStorage.getItem('ops-dashboard-theme') === 'light') {
+          theme = 'light';
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +27,7 @@
         <p id="app-subtitle" class="subtitle">Deliveries, tickets, revenue and renewals</p>
       </div>
 
+      <div class="header-controls">
       <form id="range-form" class="range-form" autocomplete="off">
         <label class="range-field">From <input id="range-from" type="date" required></label>
         <label class="range-field">To <input id="range-to" type="date" required></label>
@@ -24,6 +38,8 @@
           <button id="preset-90" class="preset" type="button">90 days</button>
         </div>
       </form>
+      <button id="theme-toggle" class="theme-toggle" type="button">Light theme</button>
+      </div>
     </header>
 
     <main>
