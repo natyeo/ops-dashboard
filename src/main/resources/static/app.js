@@ -14,6 +14,14 @@
   var LATE_LIMIT = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
+  // Same key and rule as the inline script in index.html's <head> (TODO-231).
+  var THEME_KEY = 'ops-dashboard-theme';
+
+  /** The theme to show for a stored value: dark unless 'light' was saved (AC-4). */
+  function resolveTheme(stored) {
+    return stored === 'light' ? 'light' : 'dark';
+  }
+
   // ---------- API client ----------
 
   function createApi(fetchImpl) {
@@ -122,7 +130,8 @@
       chartOnTime: document.getElementById('chart-on-time'),
       chartTickets: document.getElementById('chart-tickets'),
       lateBody: document.getElementById('late-body'),
-      vendors: document.getElementById('vendors-list')
+      vendors: document.getElementById('vendors-list'),
+      themeToggle: document.getElementById('theme-toggle')
     };
 
     var state = {
@@ -136,7 +145,8 @@
       tickets: [],
       vendors: [],
       error: null,
-      vendorsError: null
+      vendorsError: null,
+      theme: null
     };
 
     function svgEl(name, attrs, text) {
@@ -333,6 +343,59 @@
       return load(range.from, range.to);
     }
 
+    // ---------- Theme ----------
+
+    /** localStorage, or null where it is unavailable or blocked (private mode). */
+    function themeStorage() {
+      try {
+        var view = document.defaultView;
+        return view && view.localStorage ? view.localStorage : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function readStoredTheme() {
+      var storage = themeStorage();
+      try {
+        return storage ? storage.getItem(THEME_KEY) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveTheme(theme) {
+      var storage = themeStorage();
+      try {
+        if (storage) {
+          storage.setItem(THEME_KEY, theme);
+        }
+      } catch (e) {
+        // Not saved; the theme still applies for this visit.
+      }
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      if (els.themeToggle) {
+        els.themeToggle.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
+        els.themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+      }
+    }
+
+    function toggleTheme() {
+      var next = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      saveTheme(next);
+    }
+
+    applyTheme(resolveTheme(readStoredTheme()));
+
+    if (els.themeToggle) {
+      els.themeToggle.addEventListener('click', toggleTheme);
+    }
+
     els.form.addEventListener('submit', function (event) {
       event.preventDefault();
       state.preset = null;
@@ -359,6 +422,7 @@
       state: state,
       load: load,
       selectPreset: selectPreset,
+      toggleTheme: toggleTheme,
       api: api
     };
   }
@@ -372,7 +436,8 @@
     formatMoney: formatMoney,
     barWidths: barWidths,
     applyPreset: applyPreset,
-    daysUntil: daysUntil
+    daysUntil: daysUntil,
+    resolveTheme: resolveTheme
   };
 
   if (typeof module !== 'undefined') {
